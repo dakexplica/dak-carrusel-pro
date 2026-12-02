@@ -2,5 +2,5 @@
   "skill": "dak-carrusel-pro",
   "repo": "dakexplica/dak-carrusel-pro",
   "version": "1.1.2",
-  "novedades": "Más transparente y segura: el aviso de versión solo lee un archivo público de GitHub y no manda ningún dato (los escáneres de seguridad ya no la marcan como peligrosa). Incluye todo lo de la 1.1."
+  "novedades": "Más transparente y segura: el aviso de versión solo lee un archivo público de GitHub y no manda ningún dato (los escáneres de seguridad ya no lo marcan como crítico). Incluye todo lo de la 1.1."
 }
