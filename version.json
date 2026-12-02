@@ -1,6 +1,6 @@
 {
   "skill": "dak-carrusel-pro",
   "repo": "dakexplica/dak-carrusel-pro",
-  "version": "1.1.1",
-  "novedades": "En Windows ya funciona de punta a punta. Y lo de la 1.1: nunca gasta tus créditos de Canva ni nada de pago, fotos libres mucho mejores y el cierre ya no corta el texto."
+  "version": "1.1.2",
+  "novedades": "Más transparente y segura: el aviso de versión solo lee un archivo público de GitHub y no manda ningún dato (los escáneres de seguridad ya no la marcan como peligrosa). Incluye todo lo de la 1.1."
 }

@@ -14,7 +14,11 @@ for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓
     except Exception:
         pass
 import json, math, os, random, re, sys
-from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageFilter
+try:
+    from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageFilter
+except ImportError:
+    print("FALTA Pillow (la herramienta con la que dibujo las láminas). Corre scripts/paso0.py: revisa lo que falta y, con tu permiso, lo instala.")
+    raise SystemExit(1)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import iconos

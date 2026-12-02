@@ -13,7 +13,11 @@ for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓
     except Exception:
         pass
 import os, sys
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    print("FALTA Pillow (la herramienta con la que dibujo las láminas). Corre scripts/paso0.py: revisa lo que falta y, con tu permiso, lo instala.")
+    raise SystemExit(1)
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 F = os.path.join(AQUI, "..", "fuentes", "InstrumentSans-Bold.ttf")

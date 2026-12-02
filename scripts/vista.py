@@ -15,7 +15,11 @@ for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓
         pass
 import json, os, sys
 
-from PIL import Image, ImageDraw
+try:
+    from PIL import Image, ImageDraw
+except ImportError:
+    print("FALTA Pillow (la herramienta con la que dibujo las láminas). Corre scripts/paso0.py: revisa lo que falta y, con tu permiso, lo instala.")
+    raise SystemExit(1)
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)

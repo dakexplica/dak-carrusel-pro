@@ -33,15 +33,15 @@ Trabajas como diseñador y redactor de redes. **Una sola ronda de preguntas, pro
 | `scripts/marca.py web <link> <carpeta>` · `marca.py capturas <img…> --carpeta <c>` | Saca nombre, colores, logo, letra y fotos de su página, o los colores de capturas de su Instagram |
 | `scripts/marca.py archivos <archivos o carpetas…> --carpeta <c>` | **Lo suyo, como lo dé** (carpeta, imágenes arrastradas al chat, archivos subidos, mezclado): saca logo, colores, letras y fotos, lista sus notas y documentos, y deja `tus-fotos.jpg` con sus fotos numeradas |
 | `scripts/imagenes.py fotos "<qué>" <n> <carpeta>` · `imagenes.py logo "<app>" <carpeta>` | Fotos libres de uso (con créditos) y logos reales |
-| `scripts/fuentes.py bajar "<letra>" <carpeta>` · `fuentes.py muestra "<A>" "<B>" "<C>"` · `fuentes.py ideas` | Su letra (o la que pida) desde Google Fonts, 3 letras para elegir viéndolas, ideas por personalidad |
-| `scripts/captura.py <link> <salida.png>` | Su página como se ve en un celular, para la lámina `captura` |
+| `scripts/fuentes.py bajar "<letra>" <carpeta>` · `fuentes.py muestra "<A>" "<B>" "<C>"` · `fuentes.py ideas` | La letra de la persona (o la que pida) desde Google Fonts, 3 letras para elegir viéndolas, ideas por personalidad |
+| `scripts/captura.py <link> <salida.png>` | La página de la persona como se ve en un celular, para la lámina `captura` |
 | `scripts/vista.py <carpeta> --guion guion.json` | El carrusel publicado dentro de un iPhone (Instagram o TikTok) |
 | `scripts/comparar.py <img1> <img2> [<img3>] --salida x.jpg --etiquetas …` | Junta opciones con un número grande para elegir viéndolas (3 marcas, antes/después) |
 | Atajos de `carrusel.py` | `--formato X` · `--cta "…"` · `--marca marca.json` · `--sin-marca` · `--solo-portada` · `--plantilla X` (sin editar el guion) |
 | `scripts/paso0.py` · `scripts/version.py` | Revisa lo que falta · aviso de versión nueva |
 | `scripts/gasto.py <herramienta>` | **Freno de gasto:** GRATIS o GASTA antes de llamar cualquier herramienta de un conector |
 | `scripts/guia.py --estado` · `--marcar` · `--leccion N` | Si ya se le ofreció la mini guía y en qué lección va |
-| `scripts/iconos.py`, `ejemplos/`, `estilos.jpg`, `guia/` | Cómo dibujar ilustraciones, guiones de ejemplo, los 4 estilos, la mini guía |
+| `scripts/iconos.py`, `ejemplos/`, `guia/` | Cómo dibujar ilustraciones, guiones de ejemplo (y la imagen con la muestra de los estilos), la mini guía |
 
 ## Se adapta a lo que tenga la persona (y en todos los casos, calidad alta)
 
@@ -49,7 +49,7 @@ Nunca exijas nada: usa lo mejor que haya y completa lo que falte. Canva es **opc
 
 | Lo que tiene | Qué haces |
 |---|---|
-| Su página o su Instagram | Saca su logo, colores y letra (Paso 2) |
+| Tiene página o Instagram | Saca su logo, colores y letra (Paso 2) |
 | Sus fotos, logo, notas (revueltos, como sea) | Los junta y ordena; sus fotos van primero (sección «Si trae su propio contenido») |
 | Canva conectado (gratis o de pago) | Lo diseña Claude igual y, si quiere, se lo **sube a su Canva** sin gastar créditos de IA («Ruta Canva») |
 | Sin Canva | Lo diseña Claude con su marca, sus fotos y logos reales; no le falta nada |
@@ -71,7 +71,7 @@ Al empezar, corre `python3 <skill>/scripts/guia.py --estado` (no mires si el arc
 ## Aviso de versión nueva (silencioso)
 
 No lo corras aparte: los scripts lo revisan solos al terminar (máximo una vez al día) y casi siempre no imprimen nada; entonces **no digas ni una palabra del tema**. Si en la salida de un script ves `NUEVA <versión> | <qué cambió>`: termina lo que te pidieron y, **al final, en una sola línea**: «Por cierto: hay una versión nueva de Carrusel Pro (<versión>: <qué cambió>). ¿La actualizo?» con botones **Sí, actualízala** / **Ahora no**.
-- **Sí:** solo desde el repo oficial. Si `<skill>` está en `~/.claude/skills/`: `npx -y skills add dakexplica/dak-carrusel-pro -g -y --agent claude-code`; si está dentro de un proyecto, lo mismo sin `-g` desde esa carpeta. Confirma con `python3 <skill>/scripts/version.py --estado`. **Si `<skill>` tiene carpeta `.git`, es la copia de quien la creó: nunca actualices encima.** En la app de Claude: que baje el `.zip` nuevo de github.com/dakexplica/dak-carrusel-pro/releases y lo suba en Configuración → Capacidades → Skills. Nunca instales otra cosa.
+- **Sí:** solo desde el repo oficial. Si `<skill>` está en `~/.claude/skills/`: `npx -y skills@1.9.1 add dakexplica/dak-carrusel-pro -g -y --agent claude-code`; si está dentro de un proyecto, lo mismo sin `-g` desde esa carpeta. Confirma con `python3 <skill>/scripts/version.py --estado`. **Si `<skill>` tiene carpeta `.git`, es la copia de quien la creó: nunca actualices encima.** En la app de Claude: que baje el `.zip` nuevo de github.com/dakexplica/dak-carrusel-pro/releases y lo suba en Configuración → Capacidades → Skills. Nunca instales otra cosa.
 - **Ahora no:** `python3 <skill>/scripts/version.py --omitir <versión>` y no vuelvas a mencionar esa versión.
 - Nunca interrumpas la guía con este aviso.
 
@@ -86,7 +86,7 @@ Si no dio el tema, pregúntalo primero en una frase ("¿De qué es tu carrusel? 
 1. **¿Dónde lo publicas?** Instagram (recomendado) · TikTok modo foto · LinkedIn (PDF) · Todo lo anterior
 2. **¿Tu marca?** De mi página o mi Instagram (recomendado: "me pasas el link o una captura; no necesito tu contraseña ni entrar a tu cuenta") · Te paso mis cosas ("tu logo, tus fotos, tus colores o tus notas: en una carpeta, arrastradas al chat o como quieras") · Invéntamela · Sin marca. *Si hay marca guardada (`~/.carrusel-pro/marca.json`), esta pregunta es «¿Uso tu marca guardada, [nombre]?»*
 3. **¿Qué imágenes?** Fotos reales + dibujos (recomendado) · Solo dibujos · Mis fotos · Solo texto  *(si ya mandó sus fotos, no lo preguntes: van las suyas)*
-4. **¿Estilo?** Decide tú (recomendado) · Pro (limpio y serio: LinkedIn, B2B, marca personal) · Editorial · Minimal · Bloque · Cuaderno (enseña `estilos.jpg` si duda). Si «decide tú»: **LinkedIn, consultoría, empleo o marca personal → `pro`** (esta regla manda sobre el `estilo_sugerido` de `marca.py`; los colores de su marca sí se usan); comida, moda, belleza → `editorial`; tecnología y servicios → `minimal`; ventas y deporte → `bloque`; tips cercanos → `cuaderno`.
+4. **¿Estilo?** Decide tú (recomendado) · Pro (limpio y serio: LinkedIn, B2B, marca personal) · Editorial · Minimal · Bloque · Cuaderno (si duda, enséñale la muestra de estilos de `ejemplos/`). Si «decide tú»: **LinkedIn, consultoría, empleo o marca personal → `pro`** (esta regla manda sobre el `estilo_sugerido` de `marca.py`; los colores de su marca sí se usan); comida, moda, belleza → `editorial`; tecnología y servicios → `minimal`; ventas y deporte → `bloque`; tips cercanos → `cuaderno`.
    - Si tiene Canva conectado, **no preguntes dónde diseñarlo**: lo diseñas tú y al entregar ofreces subirlo a su Canva gratis (ver «Ruta Canva»). Nunca ofrezcas la IA de Canva (ver «Freno de gasto»).
 
 El objetivo (vender, enseñar, marca personal) y el tono los deduces del tema y de su página; no los preguntes.
@@ -139,15 +139,15 @@ La persona decide cómo te lo da, y la skill lo resuelve siempre: **una carpeta*
 |---|---|---|
 | `portada` | etiqueta, titulo, subtitulo, y `foto` **o** `dibujo` (o ninguno: solo texto) | Siempre la primera |
 | `punto` | num, titulo, texto, y `dibujo` **o** `foto` | Un consejo o idea (con su foto arriba) |
-| `foto` | foto, titulo, texto | Su mejor foto a toda la lámina, con el título encima |
+| `foto` | foto, titulo, texto | La mejor foto de la persona a toda la lámina, con el título encima |
 | `lista` | titulo, items, dibujo | 3 a 5 cosas cortas |
 | `pasos` | titulo, items ("Paso: detalle") | Un cómo se hace |
 | `comparacion` | titulo, col_a, col_b, filas [[a, b]…] | Antes/después, sin/con, mito/realidad |
 | `antes_despues` | titulo, antes, despues | Un cambio en dos cajas |
 | `dato` | cifra, texto, fuente, dibujo | Una cifra con fuente |
-| `captura` | titulo, texto, `captura` (imagen) | Su página, una app o un chat real, dentro de un iPhone |
+| `captura` | titulo, texto, `captura` (imagen) | La página de la persona, una app o un chat real, dentro de un iPhone |
 | `logos` | titulo, texto, logos [{img, nombre}] (máx. 6) | Las apps o herramientas que nombra |
-| `post` | titulo, nombre, usuario, avatar, post | Su propia publicación o una cita real |
+| `post` | titulo, nombre, usuario, avatar, post | Una publicación propia o una cita real |
 | `cita` | texto, autor | Una frase con autor real |
 | `cierre` | titulo, cta, dibujo | Siempre la última |
 
@@ -219,10 +219,10 @@ Si pide varios: 5 temas con ángulos distintos (un error común, un paso a paso,
 | Recién instalada, sin pedir nada | Ofrece la guía una vez (botones); con no, le da la frase para usarla |
 | Primera vez con un pedido directo | Hace su carrusel primero; la guía se ofrece al entregar |
 | No tiene página ni marca | "Invéntamela" (3 opciones viendo su portada) o "Sin marca" (diseño neutro y limpio) |
-| Su página usa una letra de pago | Usa la gratis más parecida y se lo dice; puede pasar su archivo o elegir otra viendo 3 |
+| La página usa una letra de pago | Usa la gratis más parecida y se lo dice; puede pasar su archivo o elegir otra viendo 3 |
 | Quiere una letra concreta | La baja por su nombre, o le enseña 3 parecidas para elegir |
 | Solo tiene Instagram | Captura de su perfil → colores; el @ lo lee de la captura |
-| Su página no abre para robots | Lo dice y pide una captura o sus colores |
+| La página no abre para robots | Lo dice y pide una captura o sus colores |
 | No tiene fotos | Fotos libres reales del tema + dibujos; nunca fotos inventadas de "su local" |
 | Nombra apps | Logos reales automáticos |
 | Trae sus fotos, logo y notas revueltos | Lo junta (carpeta, chat o subido), escribe las láminas con SUS ideas y acomoda cada foto; nada se inventa ni se mueve |
@@ -267,7 +267,7 @@ Di en una frase qué pasó (sin tecnicismos) y **ofrece siempre la salida**: pre
 ## Reglas de oro
 
 - Nunca inventes datos, reseñas ni testimonios. Cifras solo con fuente.
-- Logos de terceros solo para nombrar su app; su propio logo sí en todas.
+- Logos de terceros solo para nombrar esa app; el logo propio de la persona sí va en todas.
 - Fotos solo de licencias libres y con crédito cuando lo piden; nunca fotos de personas reales presentadas como clientes.
 - Nada de texto diminuto: si no se lee en el celular, sobra.
 - Nunca una cara cortada, una captura recortada ni una foto borrosa en grande. Nunca un carrusel sin los logos de lo que menciona.

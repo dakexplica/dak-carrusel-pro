@@ -32,13 +32,13 @@ Hecha por [@dakexplica](https://www.tiktok.com/@dakexplica) · Gratis.
 **Con Claude Code**, pega esto:
 
 ```
-Instala la skill dakexplica/dak-carrusel-pro con `npx skills add dakexplica/dak-carrusel-pro`, revisa con su Paso 0 si me falta algo (pídeme permiso antes de instalar) y cuando esté lista, pregúntame si quiero la guía.
+Instala la skill dakexplica/dak-carrusel-pro con `npx skills@1.9.1 add dakexplica/dak-carrusel-pro`, revisa con su Paso 0 si me falta algo (pídeme permiso antes de instalar) y cuando esté lista, pregúntame si quiero la guía.
 ```
 
 O el comando directo:
 
 ```bash
-npx skills add dakexplica/dak-carrusel-pro
+npx skills@1.9.1 add dakexplica/dak-carrusel-pro
 ```
 
 **En la app de Claude:** descarga el `.zip` (arriba), y en Claude: **Configuración → Capacidades** → enciende **Crear y editar archivos**; luego **Personalizar → Skills → + → Subir una skill** y elige el .zip (sin abrirlo).
@@ -55,7 +55,7 @@ Con tu marca: *"…con la marca de mipagina.com"*. La guía: **«Usando la skill
 La skill es gratis y **no gasta nada por ti**: las fotos salen de Openverse y Wikimedia Commons (licencias libres, nunca de pago), las letras de Google Fonts y los logos de sus fuentes oficiales, sin cuentas ni claves. Canva, Adobe Express y Drive son opcionales y se usan en su versión gratis: la skill nunca usa la IA de Canva, Canva Pro, stock de pago ni nada que gaste créditos sin preguntarte antes. Si haces muchos carruseles al día, un plan de pago de Claude te da más mensajes; no es obligatorio.
 
 ## Actualizaciones
-Esta skill **no se actualiza sola**, pero te avisa: cuando la usas, mira en silencio (máximo una vez al día) si hay una versión nueva aquí. **Si no la hay, no dice nada.** Si la hay, al final te pregunta si la actualiza; con «ahora no», no vuelve a mencionar esa versión. Nunca descarga nada sin tu permiso. Lo que cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
+Esta skill **no se actualiza sola**, pero te avisa: cuando la usas, lee en silencio (máximo una vez al día) el `version.json` público de este repo. **No manda ningún dato tuyo**: es solo una lectura de GitHub (lo puedes ver en `scripts/version.py`). **Si no la hay, no dice nada.** Si la hay, al final te pregunta si la actualiza; con «ahora no», no vuelve a mencionar esa versión. Nunca descarga nada sin tu permiso. Lo que cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 
 ## ¿Algo falla?
 - **No sacó bien mi marca:** algunas páginas no dejan leerse desde fuera. Mándale una captura de tu página o de tu Instagram, o tus colores.

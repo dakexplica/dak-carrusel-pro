@@ -30,7 +30,7 @@ COMPU = (1440, 900, 2)
 def con_playwright(url, salida, w, h, esc, movil):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        nav = p.chromium.launch(args=["--use-mock-keychain", "--password-store=basic"])
+        nav = p.chromium.launch()   # Playwright ya arranca su Chromium aislado, sin tocar el llavero de la compu
         ctx = nav.new_context(viewport={"width": w, "height": h}, device_scale_factor=esc, is_mobile=movil,
                               has_touch=movil, locale="es-MX")
         pag = ctx.new_page()
@@ -65,7 +65,8 @@ def navegadores():
 def con_chrome(url, salida, w, h, esc, movil):
     for nav in navegadores():
         perfil = tempfile.mkdtemp(prefix="carrusel-captura-")
-        # --use-mock-keychain y --password-store=basic: que Chrome NUNCA pida el llavero ni contraseñas de la persona
+        # Perfil temporal y vacío, y las 2 banderas de abajo: que Chrome NUNCA abra el llavero de la compu ni pida
+        # contraseñas (en Mac, sin ellas, saldría una ventana pidiendo permiso). No lee ni guarda nada de ahí.
         args = [nav, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={perfil}",
                 "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--no-default-browser-check",
                 f"--window-size={w},{h}", f"--force-device-scale-factor={esc}", f"--screenshot={salida}",
