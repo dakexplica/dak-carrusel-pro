@@ -7,6 +7,12 @@ Uso:
 Solo necesita Pillow (viene en Claude.ai y en casi cualquier Python: pip install pillow).
 El guion trae la marca, la plantilla, el formato y las slides. Ver SKILL.md.
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import json, math, os, random, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageFilter
 

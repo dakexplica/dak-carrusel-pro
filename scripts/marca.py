@@ -22,6 +22,12 @@ Solo lee páginas públicas, sin contraseñas ni cuentas. No sube nada a ningún
 Instagram no deja leer perfiles sin entrar a la cuenta: para Instagram se usan capturas (o el link de la bio).
 Necesita Pillow. Solo librería estándar para internet.
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import colorsys, html, io, json, os, re, sys, urllib.parse, urllib.request
 from collections import Counter
 

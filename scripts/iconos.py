@@ -21,6 +21,12 @@ Figuras:
   ["texto", x, y, "Hola", tam, color]            (x = CENTRO del texto, y = su borde de arriba; tam en unidades de la caja)
 Opcional al final de cualquier figura: {"grosor": 4}
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 from PIL import Image, ImageDraw, ImageFont
 import os
 

@@ -13,6 +13,12 @@ generadores de imágenes…). La skill diseña sola y gratis: no necesita ningun
 Se puede pasar el nombre completo (p. ej. mcp__xxxx__create-design) o solo el final (create-design).
 Sin dependencias (solo Python).
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import re, sys
 
 # Canva: lo que NO gasta nada, también con la cuenta gratis

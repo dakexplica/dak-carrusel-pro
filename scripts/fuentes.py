@@ -12,6 +12,12 @@
 
 Sus propios archivos (.ttf/.otf) se usan tal cual en marca.fuentes, sin bajar nada.
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import json, os, re, sys, urllib.parse, urllib.request
 
 AQUI = os.path.dirname(os.path.abspath(__file__))

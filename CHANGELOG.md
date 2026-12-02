@@ -1,5 +1,8 @@
 # Qué cambió
 
+## 1.1.1 · Windows
+- **En Windows ya funciona de punta a punta:** antes, la revisión de lo que falta se detenía en algunas computadoras con Windows por un símbolo (✓) que la consola no sabía mostrar. Probado con todos los scripts.
+
 ## 1.1.0 · nunca gasta tus créditos, y fotos mucho mejores
 - **Freno de gasto:** la skill diseña todo ella misma y gratis. **Nunca usa la IA de Canva** (ni Canva Pro, stock de pago o generadores de imágenes) por su cuenta: antes de usar cualquier herramienta de un conector revisa si gasta, y si gasta no la usa sin tu sí. «Hazlo en Canva» = te lo diseña gratis y te lo sube a tu Canva.
 - **Canva gratis, paso a paso:** te sube cada lámina a **Subidos → Imágenes** y te dice cómo armarlo ahí en 2 toques.
@@ -7,7 +10,7 @@
 - **El cierre ya no corta el texto:** si la frase final es larga, baja de renglón; y sin dibujo, el cierre queda centrado (antes dejaba media lámina vacía).
 - **La vista de TikTok se lee mejor:** la descripción blanca lleva sombra también sobre láminas claras.
 - **La mini guía se ofrece bien la primera vez** (antes, el aviso de versión podía hacer que nunca saliera) y recuerda tu nombre y en qué paso vas.
-- Funciona en Windows (`py` en vez de `python3`).
+- En Windows usa `py` si `python3` no existe.
 
 ## 1.0.0 · primera versión
 - **Se adapta a tu marca:** le das el link de tu página (o una captura de tu perfil de Instagram) y saca tu logo, tus colores, **tu letra** y hasta fotos tuyas. Si tu letra es de pago, usa la gratis más parecida y te lo dice; o te enseña 3 para elegir. Sin marca, sale un diseño neutro y limpio.

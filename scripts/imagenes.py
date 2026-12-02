@@ -15,6 +15,12 @@ Reglas: las fotos son de licencias libres (CC0, CC BY, CC BY-SA o dominio públi
 cuando la licencia lo pide. Los logos de marcas se usan solo para NOMBRAR esa marca o app (p. ej. «hazlo en Canva»),
 nunca para hacer parecer que la marca patrocina o firma el carrusel.
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import io, json, os, re, sys, urllib.parse, urllib.request
 
 try:

@@ -1,5 +1,11 @@
 """carrusel-pro · marcos realistas (iPhone) y vistas de cómo se ve el carrusel publicado.
 Lo usan carrusel.py (lámina `captura`) y vista.py. Solo Pillow."""
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 from PIL import Image, ImageDraw, ImageFilter
 
 

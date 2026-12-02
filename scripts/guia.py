@@ -12,6 +12,12 @@ Lo guarda en ~/.dakexplica/dak-carrusel-pro.json, el MISMO archivo donde el avis
 por eso no basta con ver si el archivo existe (el aviso de versión lo crea solo). Este script lee y escribe
 solo sus claves y respeta las demás. Funciona igual en Mac, Windows y Linux. Sin dependencias.
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import json, os, sys
 
 RUTA = os.path.expanduser("~/.dakexplica/dak-carrusel-pro.json")

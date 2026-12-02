@@ -6,6 +6,12 @@ para que la persona elija viendo: «¿cuál te gusta? Responde 1, 2 o 3» o el a
 
 Imprime:  COMPARAR <ruta>
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 

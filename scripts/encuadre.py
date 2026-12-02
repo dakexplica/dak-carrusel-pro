@@ -14,6 +14,12 @@ Cómo decide:
 3. Si la foto y la caja son muy distintas (foto vertical en caja ancha o al revés), lo avisa con
    `aviso_proporcion` para que la lámina cambie de diseño en vez de recortar de más.
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import os
 from PIL import Image, ImageFilter, ImageOps, ImageStat
 

@@ -9,6 +9,12 @@ Opcional (la skill funciona sin esto): internet (marca desde tu página, fotos y
 un navegador Chrome/Edge o Playwright (captura de tu página dentro de un iPhone) y la carpeta de Google Drive.
 Imprime al final:  LISTO   o   FALTA <qué>
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import site as _site, sys as _sys
 if _site.getusersitepackages() not in _sys.path:  # que encuentre lo que instaló el Paso 0
     _sys.path.append(_site.getusersitepackages())

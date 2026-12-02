@@ -8,6 +8,12 @@ en modo invisible. Si no hay ninguno, imprime NO_HAY y hay que pedirle a la pers
 Imprime:  CAPTURA <ruta>   o   NO_HAY <motivo>
 Solo abre páginas públicas; nunca entra a cuentas.
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import os, shutil, subprocess, sys, tempfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))

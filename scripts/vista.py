@@ -7,6 +7,12 @@ Lee 01.png (y cuenta las láminas), la marca del guion (logo y @usuario) y, si e
 Deja `vista-instagram.png` o `vista-tiktok.png` (1080×1350) en la carpeta e imprime:  VISTA <ruta>
 Es una vista de muestra para que la persona vea el resultado en su contexto; no publica nada.
 """
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):   # Windows: la consola es cp1252 y un ✓ o un emoji tumbaría el script
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 import json, os, sys
 
 from PIL import Image, ImageDraw
