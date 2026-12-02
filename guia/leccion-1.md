@@ -1,6 +1,6 @@
 # Lección 1 · Tu primer carrusel (~2 min)
 
-> Guion para Claude. Antes lee `guia/estilo.md`. Entre comillas va la idea de lo que dices (con tus palabras). **ACCIÓN** = lo haces tú. **BOTONES** = pregunta con `AskUserQuestion` (si no existe, lista numerada corta). **ALTO** = esperas. Nunca sigas sin respuesta. Progreso en `~/.dakexplica/dak-carrusel-pro.json` (`"leccion": 1`). En la app de Claude no hay archivo: lleva el progreso en el chat. `<trabajo>` = `~/carrusel-pro/<tema-corto>/` (con el ejemplo, `~/carrusel-pro/ejemplo-cafeteria/`).
+> Guion para Claude. Antes lee `guia/estilo.md`. Entre comillas va la idea de lo que dices (con tus palabras). **ACCIÓN** = lo haces tú. **BOTONES** = pregunta con `AskUserQuestion` (si no existe, lista numerada corta). **ALTO** = esperas. Nunca sigas sin respuesta. Progreso con `python3 <skill>/scripts/guia.py --leccion 1` (y el nombre con `guia.py --nombre "<nombre>"`; nunca escribas ese archivo a mano: también lo usa el aviso de versión). En la app de Claude no hay archivo: lleva el progreso en el chat. `<trabajo>` = `~/carrusel-pro/<tema-corto>/` (con el ejemplo, `~/carrusel-pro/ejemplo-cafeteria/`).
 
 ## 1 · Bienvenida (tu PRIMER mensaje, antes de cualquier botón o comando)
 
@@ -20,7 +20,7 @@
 >
 > Son 3 pasos cortos. Cuando la uses normal, hace todo esto **sola**.
 
-- Si no sabes su nombre: "¡Hola! Bienvenido a la guía 👋" y cierra con **"Antes de empezar, ¿cómo te llamo?"**. Si lo sabes: **"Cuando estés listo, escríbeme «vamos»."** **ALTO** (fin del turno). Guarda `"nombre"`.
+- Si no sabes su nombre: "¡Hola! Bienvenido a la guía 👋" y cierra con **"Antes de empezar, ¿cómo te llamo?"**. Si lo sabes: **"Cuando estés listo, escríbeme «vamos»."** **ALTO** (fin del turno). Guarda el nombre con `guia.py --nombre "<nombre>"`.
 
 **Siguiente turno:** reacciona en una línea ("¡Mucho gusto, [nombre]!") y **BOTONES** (tres preguntas en la misma ventana; lo importante va dentro de cada opción):
 1. "¿De qué hacemos tu primer carrusel?"
@@ -60,4 +60,4 @@
 - Con el ejemplo, deja la frase para la próxima: "Cuando lo hagas con lo tuyo, solo escribes: **«Usando la skill dak-carrusel-pro, hazme un carrusel sobre [tu tema]»**".
 - **Lo que lograste** (2 viñetas) y "En el paso 2 le ponemos **tu marca**: tu logo, tus colores y tu letra. Escríbeme «sigue»."
 
-**ALTO.** Guarda `"leccion": 2`.
+**ALTO.** `guia.py --leccion 2`.

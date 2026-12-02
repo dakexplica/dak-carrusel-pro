@@ -157,8 +157,8 @@ def tiktok(lam, n, usuario, logo, desc):
     p.paste(l, ((W - l.width) // 2, (H - l.height) // 2))
     sombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sombra)
-    for i in range(520):
-        sd.line([0, H - i, W, H - i], fill=(0, 0, 0, int(170 * (1 - i / 520))))
+    for i in range(820):   # cubre también la descripción: sobre láminas claras, el texto blanco se lee
+        sd.line([0, H - i, W, H - i], fill=(0, 0, 0, int(205 * (1 - i / 820) ** 0.85)))
     for i in range(330):
         sd.line([0, i, W, i], fill=(0, 0, 0, int(140 * (1 - i / 330))))
     p = p.convert("RGBA"); p.alpha_composite(sombra); p = p.convert("RGB")

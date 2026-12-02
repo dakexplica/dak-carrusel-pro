@@ -10,7 +10,8 @@ Le dices a Claude **"hazme un carrusel sobre…"** y te entrega un carrusel **co
 - **Logos de todo lo que mencionas:** el de tu marca y el de cada app o empresa que nombras (Claude, Instagram, WhatsApp…), sin que lo pidas.
 - **Así se ve publicado:** tu carrusel dentro de un iPhone, en Instagram y en TikTok, antes de subirlo.
 - **Instagram (4:5), TikTok (modo foto) y LinkedIn (PDF)** a la vez, cada uno acomodado a su medida.
-- **Con Canva, si lo tienes (opcional, también el gratis):** te sube el carrusel a tu Canva para retocarlo. **No gasta tus créditos de IA** (la IA de Canva solo si tú la pides).
+- **Con Canva, si lo tienes (opcional, también el gratis):** te sube las láminas a tu Canva (Subidos) para retocarlas. **Nunca gasta tus créditos de IA:** lo diseña la skill, no la IA de Canva (esa solo si tú la nombras y le dices que sí).
+- **Freno de gasto:** todo es gratis por defecto. Antes de usar cualquier herramienta de un conector, la skill revisa si gasta créditos o dinero; si gasta, no la usa sin tu sí.
 - **Se adapta a lo que tengas:** con tus fotos, con Canva o desde cero (fotos reales o dibujos a la medida). Una sola ronda de preguntas y a trabajar.
 
 Incluye una **mini guía interactiva** de unos 5 minutos (3 pasos): tu primer carrusel, con tu marca, y listo para subir.
@@ -51,7 +52,7 @@ Usando la skill dak-carrusel-pro, hazme un carrusel sobre [tu tema]
 Con tu marca: *"…con la marca de mipagina.com"*. La guía: **«Usando la skill dak-carrusel-pro, empieza la guía»**.
 
 ## Qué es gratis y qué cuesta
-La skill es gratis. Las fotos salen de Wikimedia Commons (licencias libres) y los logos de sus fuentes oficiales, sin cuentas ni claves. Canva, Adobe Express y Drive son opcionales y tienen planes gratis. Si haces muchos carruseles al día, un plan de pago de Claude te da más mensajes; no es obligatorio.
+La skill es gratis y **no gasta nada por ti**: las fotos salen de Openverse y Wikimedia Commons (licencias libres, nunca de pago), las letras de Google Fonts y los logos de sus fuentes oficiales, sin cuentas ni claves. Canva, Adobe Express y Drive son opcionales y se usan en su versión gratis: la skill nunca usa la IA de Canva, Canva Pro, stock de pago ni nada que gaste créditos sin preguntarte antes. Si haces muchos carruseles al día, un plan de pago de Claude te da más mensajes; no es obligatorio.
 
 ## Actualizaciones
 Esta skill **no se actualiza sola**, pero te avisa: cuando la usas, mira en silencio (máximo una vez al día) si hay una versión nueva aquí. **Si no la hay, no dice nada.** Si la hay, al final te pregunta si la actualiza; con «ahora no», no vuelve a mencionar esa versión. Nunca descarga nada sin tu permiso. Lo que cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).

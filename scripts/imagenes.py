@@ -2,7 +2,9 @@
 """carrusel-pro · baja imágenes reales y libres de uso, y logos reales de marcas y apps.
 
   python3 imagenes.py fotos "<qué buscas>" [cuántas=4] [carpeta=imagenes]
-      → fotos libres de uso (Wikimedia Commons; si no responde, Openverse). Guarda los créditos en creditos.txt.
+      → fotos libres de uso (Wikimedia Commons + Openverse, gratis y sin claves), las MEJORES primero (calidad
+        0-100), y una hoja fotos-<qué>.jpg con todas numeradas para mirarlas de un vistazo. Si la búsqueda es
+        larga y no da, la acorta sola (BUSQUÉ «…»). Guarda los créditos en creditos.txt.
   python3 imagenes.py logo "<marca o app>" [carpeta=imagenes] [--dominio ejemplo.com]
       → el logo real (Wikimedia Commons). Si no está, el ícono oficial de su página (con --dominio, o el conocido).
 
@@ -70,32 +72,129 @@ def commons(busqueda, cuantas, ancho, extra=""):
     return res
 
 
-def openverse(busqueda, cuantas):
-    q = urllib.parse.urlencode({"q": busqueda, "page_size": max(8, cuantas * 3), "license_type": "commercial"})
-    datos = json.loads(pedir("https://api.openverse.org/v1/images/?" + q, timeout=12))
+def openverse(busqueda, cuantas, fuente=None):
+    """Openverse (gratis, sin clave): solo fotografías con licencia que deja usarlas en redes y modificarlas.
+    fuente="stocksnap" = fotos de estudio CC0 de alta calidad (se prueba primero)."""
+    p = {"q": busqueda, "page_size": max(8, cuantas * 3), "license_type": "commercial,modification",
+         "category": "photograph"}
+    if fuente:
+        p["source"] = fuente
+    datos = json.loads(pedir("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(p), timeout=12))
     return [{"url": r.get("url"), "w": r.get("width") or 0, "h": r.get("height") or 0,
-             "autor": (r.get("creator") or "Openverse")[:80], "licencia": f"CC {r.get('license', '').upper()}".strip(),
-             "pagina": r.get("foreign_landing_url", ""), "titulo": r.get("title", "")} for r in datos.get("results", [])]
+             "autor": (r.get("creator") or "Openverse")[:80],
+             "licencia": ("CC0" if r.get("license") == "cc0" else
+                          "Public domain" if r.get("license") == "pdm" else f"CC {r.get('license', '').upper()}").strip(),
+             "pagina": r.get("foreign_landing_url", ""), "titulo": r.get("title", ""),
+             "fuente": r.get("source", "")} for r in datos.get("results", [])]
+
+
+def licencia_ok(lic):
+    """Libre para usar en un carrusel: CC0, dominio público, CC BY, CC BY-SA. Nunca NC (no comercial) ni ND
+    (no se puede modificar: ponerle texto encima ya es modificarla)."""
+    l = lic.lower()
+    if re.search(r"\b(nc|nd)\b|non.?commercial|no.?deriv", l):
+        return False
+    return any(k in l for k in LIBRES)
+
+
+def es_escaneo(r):
+    """Láminas de libros viejos y escaneos (Commons está lleno): no sirven de foto del tema."""
+    t = f"{r.get('titulo', '')} {r.get('autor', '')}".lower()
+    return bool(re.search(r"internet archive|book images|\((1[5-9]\d\d)\)|\b1[5-9]\d\d\b.*(page|plate|book)|"
+                          r"\.(png|tif|tiff|djvu|pdf)$|harper|magazine|illustration from", t))
+
+
+def variantes(busqueda):
+    """La búsqueda tal cual y, si no da, cada vez más corta (las búsquedas largas casi nunca dan nada)."""
+    pal = busqueda.split()
+    vs = [" ".join(pal[:n]) for n in range(len(pal), 1, -1)] or [busqueda]
+    if len(pal) >= 3:
+        vs.append(" ".join(pal[-2:]))         # a veces lo importante va al final («woman … desk»)
+    return list(dict.fromkeys(vs))
+
+
+def candidatas(busqueda, cuantas):
+    """Junta resultados de Wikimedia Commons y Openverse (los dos gratis y sin claves), de la búsqueda más
+    precisa a la más corta, hasta tener de dónde elegir."""
+    vistas, lista, usada = set(), [], busqueda
+
+    def junta(res, v, pide_titulo=False):
+        nonlocal usada
+        pal = [p.lower() for p in v.split() if len(p) > 2]
+        for r in res:
+            firma = (r["titulo"].lower(), r["w"], r["h"])          # la misma foto con otra dirección
+            if r["url"] in vistas or firma in vistas or not licencia_ok(r["licencia"]) or es_escaneo(r) \
+                    or (r["w"] or 9999) < 800:
+                continue
+            # Commons encuentra la palabra en cualquier parte de la ficha: se pide que esté en el título
+            if pide_titulo and pal and not all(p in r["titulo"].lower() for p in pal):
+                continue
+            if not lista:
+                usada = v
+            vistas.add(r["url"]); vistas.add(firma); lista.append(r)
+
+    # 1) Openverse: fotos de estudio (StockSnap, CC0) y luego fotografías en general; las más relevantes
+    for v in variantes(busqueda):
+        for fuente in ("stocksnap", None):
+            try:
+                junta([r for r in openverse(v, cuantas, fuente) if r["url"]], v)
+            except Exception:
+                pass
+        if len(lista) >= cuantas * 2:
+            return lista, usada
+    if len(lista) >= cuantas:
+        return lista, usada
+    # 2) Wikimedia Commons (más resolución, menos relevancia): solo si falta de dónde elegir
+    for v in variantes(busqueda):
+        try:
+            junta([r for r in commons(v, cuantas, 1600, "filetype:bitmap") if r["url"]], v, pide_titulo=True)
+        except Exception:
+            pass
+        if len(lista) >= cuantas * 3:
+            break
+    return lista, usada
+
+
+def hoja_contacto(rutas, salida):
+    """Todas las fotos bajadas en una sola imagen, numeradas, para mirarlas de un vistazo y elegir."""
+    try:
+        from PIL import ImageDraw, ImageFont
+        ims = [Image.open(r).convert("RGB") for r in rutas]
+        alto, m = 520, 24
+        ims = [im.resize((max(1, int(im.width * alto / im.height)), alto)) for im in ims]
+        W = sum(i.width for i in ims) + m * (len(ims) + 1)
+        hoja = Image.new("RGB", (W, alto + 2 * m), (244, 245, 247))
+        d = ImageDraw.Draw(hoja)
+        f = ImageFont.truetype(os.path.join(AQUI, "..", "fuentes", "InstrumentSans-Bold.ttf"), 44)
+        x = m
+        for k, im in enumerate(ims):
+            hoja.paste(im, (x, m))
+            d.ellipse([x + 12, m + 12, x + 72, m + 72], fill=(17, 17, 17))
+            t = str(k + 1)
+            d.text((x + 42 - f.getlength(t) / 2, m + 16), t, font=f, fill=(255, 255, 255))
+            x += im.width + m
+        hoja.save(salida, quality=85)
+        return salida
+    except Exception:
+        return None
 
 
 def fotos(busqueda, cuantas, carpeta):
     os.makedirs(carpeta, exist_ok=True)
-    lista = []
-    for fuente in (lambda: commons(busqueda, cuantas, 1600, "filetype:bitmap"), lambda: openverse(busqueda, cuantas)):
-        try:
-            lista = [r for r in fuente() if r["url"]]
-        except Exception:
-            lista = []
-        lista = [r for r in lista if any(k in r["licencia"].lower() for k in LIBRES) and (r["w"] or 9999) >= 800]
-        if lista:
-            break
+    lista, usada = candidatas(busqueda, cuantas)
     if not lista:
-        print("NADA no encontré fotos libres para eso (o no hay internet). Prueba con otras palabras, en inglés suele dar más.")
+        print("NADA no encontré fotos libres para eso (o no hay internet). Prueba con 2 o 3 palabras en inglés "
+              "de lo que se VE en la foto (p. ej. «coffee cup», «woman laptop»).")
         raise SystemExit(3)
-    creditos, n = [], 0
-    for r in lista:
-        if n >= cuantas:
-            break
+    if usada != busqueda:
+        print(f"BUSQUÉ «{usada}» (con «{busqueda}» completo no había fotos libres)")
+    try:
+        import encuadre
+    except Exception:
+        encuadre = None
+    bajadas = []                               # baja más de las que pide y se queda con las MEJORES, no las primeras
+    tope = min(len(lista), cuantas * 2 + 2, 12)
+    for orden, r in enumerate(lista[:tope]):
         try:
             im = Image.open(io.BytesIO(pedir(r["url"])))
             im.load()
@@ -103,16 +202,45 @@ def fotos(busqueda, cuantas, carpeta):
             continue
         if min(im.size) < 500:
             continue
-        n += 1
+        tmp = os.path.join(carpeta, f".tmp-{len(bajadas)}.jpg")
+        im.convert("RGB").save(tmp, quality=90)
+        try:
+            pts, notas = encuadre.puntaje(tmp) if encuadre else (min(im.size) // 20, [])
+        except Exception:
+            pts, notas = min(im.size) // 20, []
+        try:                                   # sin color = foto vieja o escaneo: casi nunca es lo que se busca
+            from PIL import ImageStat
+            mini = im.convert("RGB").resize((64, 64))
+            sat = ImageStat.Stat(mini.convert("HSV")).mean[1] / 255
+            if sat < 0.10:
+                pts -= 35; notas = [n for n in notas if n != "persona"] + ["sin color"]
+        except Exception:
+            pass
+        if "captura de pantalla" in notas:
+            pts -= 30                          # un cartel o una gráfica, no una foto del tema
+        if r.get("fuente") == "stocksnap":
+            pts += 10                          # fotos de estudio, nítidas y bien iluminadas
+        pts += int(20 * (1 - orden / max(1, tope)))   # relevancia: las primeras de la búsqueda más precisa pesan más
+        if re.search(r"(^|[^a-z])(dsc|img|dcim)_?\d|\d{4}-\d{2}-\d{2}[_ -]\d{2}", r["titulo"].lower()):
+            pts -= 15                          # título de cámara («IMG_2024…»): nadie la describió, suele no ser del tema
+        bajadas.append((pts, notas, tmp, r))
+    if not bajadas:
+        print("NADA las fotos encontradas no se pudieron bajar. Prueba otra búsqueda."); raise SystemExit(3)
+    bajadas.sort(key=lambda b: -b[0])
+    creditos, rutas = [], []
+    for n, (pts, notas, tmp, r) in enumerate(bajadas, 1):
+        if n > cuantas:
+            os.remove(tmp); continue
         ruta = os.path.join(carpeta, f"{nombre_archivo(busqueda)}-{n}.jpg")
-        im.convert("RGB").save(ruta, quality=88)
-        print(f"FOTO {ruta} | {r['autor']} | {r['licencia']} | {r['titulo'][5:70]}")
+        os.replace(tmp, ruta); rutas.append(ruta)
+        extra = f" | calidad {pts}/100" + (f" ({', '.join(notas)})" if notas else "")
+        print(f"FOTO {ruta} | {r['autor']} | {r['licencia']} | {re.sub(r'^File:', '', r['titulo'])[:65]}{extra}")
         creditos.append(f"{os.path.basename(ruta)} · {r['autor']} · {r['licencia']} · {r['pagina']}")
-    if creditos:
-        with open(os.path.join(carpeta, "creditos.txt"), "a", encoding="utf-8") as f:
-            f.write("\n".join(creditos) + "\n")
-    else:
-        print("NADA las fotos encontradas no se pudieron bajar. Prueba otra búsqueda.")
+    with open(os.path.join(carpeta, "creditos.txt"), "a", encoding="utf-8") as f:
+        f.write("\n".join(creditos) + "\n")
+    hoja = hoja_contacto(rutas, os.path.join(carpeta, f"fotos-{nombre_archivo(busqueda)}.jpg"))
+    if hoja:
+        print(f"MIRA {hoja} (todas numeradas, de mejor a peor: elige viéndolas)")
 
 
 # Logos revisados a mano (archivo exacto en Wikimedia). Lo más usado en carruseles de IA y redes.

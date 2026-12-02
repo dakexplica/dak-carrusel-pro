@@ -45,4 +45,4 @@ Si eligió 2 o 4 y no mandó lo que hace falta, pídelo una sola vez: "arrástra
 - **Pidió un cambio (2, 3 o 4):** hazlo (con «otra letra»: `fuentes.py muestra` con 3 que le van y que elija con el número), dibuja, míralo y enséñalo en un mensaje con una línea de qué cambió y la misma lista. **ALTO.**
 - **Así está perfecto:** sigue al cierre.
 
-**Cierre (en el mensaje del «así está perfecto»):** **Lo que lograste** (3 viñetas) y "En el último paso lo dejamos listo para subir en todas tus redes, con la descripción. Escríbeme «sigue»." **ALTO.** Guarda `"leccion": 3`.
+**Cierre (en el mensaje del «así está perfecto»):** **Lo que lograste** (3 viñetas) y "En el último paso lo dejamos listo para subir en todas tus redes, con la descripción. Escríbeme «sigue»." **ALTO.** `guia.py --leccion 3`.

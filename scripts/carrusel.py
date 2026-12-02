@@ -368,7 +368,7 @@ class Lienzo:
 
     def fila_logos(self, y, alto=96, claro=None, x=None, derecha=False, medir=False):
         """Los logos de la marca y de lo que se menciona (marca.logos), en fila.
-        Por defecto SIN placa (Derek, 26 nov: «no me gusta lo del fondo blanco»): el logo con una sombra suave.
+        Por defecto SIN placa (el fondo blanco se ve pegado): el logo con una sombra suave.
         La placa blanca sale sola si el logo no se distinguiría del fondo, o siempre con marca.logos_placa = true
         (false = nunca). Con medir=True solo devuelve el ancho que ocuparía."""
         rutas = [r for r in self.g.get("marca", {}).get("logos", []) if r and os.path.exists(r)]
@@ -429,7 +429,7 @@ def _foto_fondo(c, ruta):
 def s_portada_sangre(c, s):
     _foto_fondo(c, s["foto"])
     blanco = (255, 255, 255, 255)
-    # los logos nunca encima de la cara (Derek, 26 nov: «tapaste mi cara con el logo de Claude»)
+    # los logos nunca encima de la cara
     alto_l, y_l = 96, c.y0 - 40
     ancho_l = c.fila_logos(y_l, alto_l, medir=True)
     def choca(x0, x1, y0, y1):
@@ -654,16 +654,27 @@ def s_cierre(c, s):
         c.acento, c.fondo = claro, c.acento  # en el cierre el dibujo va en el color claro
         c.dibujo(s["dibujo"], (c.x0, c.y0, c.x0 + 300, c.y0 + 300))
         c.acento, c.fondo = c.fondo, claro
-    fin = c.texto(s["titulo"], (c.x0, c.y0 + (320 if s.get("dibujo") else (140 if plant == "pro" else 0)), c.x1,
-                                c.y0 + (c.y1 - c.y0) * (0.78 if plant == "pro" else 0.6)), c.p["titulo"],
+    if s.get("dibujo") or plant == "pro":
+        caja_y = (c.y0 + (320 if s.get("dibujo") else 140), c.y0 + (c.y1 - c.y0) * (0.78 if plant == "pro" else 0.6))
+    else:   # sin dibujo: título y CTA al centro de la lámina (antes quedaba media lámina vacía abajo)
+        caja_y = (c.y0 + 160, c.y0 + (c.y1 - c.y0) * 0.74 - (130 if s.get("cta") else 0))
+    fin = c.texto(s["titulo"], (c.x0, caja_y[0], c.x1, caja_y[1]), c.p["titulo"],
                   120 * c.p["escala_titulo"], claro, interlineado=1.08, enfasis="subrayado", vertical="centro")
     if s.get("cta"):
-        f = fuente(c.p["fuerte"], 40)
-        t = s["cta"]
-        w = f.getlength(t)
+        # el CTA nunca se sale de la lámina: si es largo, baja de renglón (y si hace falta, de tamaño)
+        t = s["cta"].replace("*", "")
+        disponible = c.x1 - c.x0 - 80
+        f, ls, tam = ajusta(t, c.p["fuerte"], 40, disponible, 40 * 1.25 * 3, interlineado=1.25, minimo=30)
+        renglones = [" ".join(p for p, _, _ in l) for l in ls]
+        w = max(f.getlength(r) for r in renglones)
+        alto_r = int(tam * 1.25)
         y = fin + 70
-        c.d.rounded_rectangle([c.x0, y, c.x0 + w + 80, y + 96], radius=48, fill=claro)
-        c.d.text((c.x0 + 40, y + 22), t, font=f, fill=c.acento)
+        alto = 96 if len(renglones) == 1 else alto_r * len(renglones) + 48
+        c.d.rounded_rectangle([c.x0, y, c.x0 + w + 80, y + alto], radius=min(48, alto // 2), fill=claro)
+        ty = y + (alto - alto_r * len(renglones)) // 2 + int(tam * 0.08)
+        for r in renglones:
+            c.d.text((c.x0 + 40, ty), r, font=f, fill=c.acento)
+            ty += alto_r
     c.pie(color=claro)
 
 
@@ -896,7 +907,7 @@ def revisar(guion):
         if t == "captura" and not s.get("captura"):
             problemas.append(("FALTA_IMAGEN", f"lámina {i}: la lámina captura necesita \"captura\": <imagen>"))
     m = guion.get("marca", {})
-    # ¿menciona apps o marcas conocidas y no trae su logo? (Derek, 24 nov: «no pusiste logos de nada»)
+    # ¿menciona apps o marcas conocidas y no trae su logo?
     claves_texto = ("titulo", "subtitulo", "texto", "etiqueta", "cta", "autor", "post", "col_a", "col_b")
     todo = " ".join(str(sl.get(k, "")) for sl in guion.get("slides", []) for k in claves_texto).lower()
     todo += " " + " ".join(str(x) for sl in guion.get("slides", []) for k in ("filas", "items", "pasos")

@@ -1,5 +1,14 @@
 # Qué cambió
 
+## 1.1.0 · nunca gasta tus créditos, y fotos mucho mejores
+- **Freno de gasto:** la skill diseña todo ella misma y gratis. **Nunca usa la IA de Canva** (ni Canva Pro, stock de pago o generadores de imágenes) por su cuenta: antes de usar cualquier herramienta de un conector revisa si gasta, y si gasta no la usa sin tu sí. «Hazlo en Canva» = te lo diseña gratis y te lo sube a tu Canva.
+- **Canva gratis, paso a paso:** te sube cada lámina a **Subidos → Imágenes** y te dice cómo armarlo ahí en 2 toques.
+- **Fotos libres mucho mejores:** busca primero fotos de estudio (CC0), acorta sola las búsquedas largas, descarta escaneos de libros viejos y licencias que no dejan modificar la foto, elige las mejores (no las primeras) y te las enseña todas numeradas para escoger.
+- **El cierre ya no corta el texto:** si la frase final es larga, baja de renglón; y sin dibujo, el cierre queda centrado (antes dejaba media lámina vacía).
+- **La vista de TikTok se lee mejor:** la descripción blanca lleva sombra también sobre láminas claras.
+- **La mini guía se ofrece bien la primera vez** (antes, el aviso de versión podía hacer que nunca saliera) y recuerda tu nombre y en qué paso vas.
+- Funciona en Windows (`py` en vez de `python3`).
+
 ## 1.0.0 · primera versión
 - **Se adapta a tu marca:** le das el link de tu página (o una captura de tu perfil de Instagram) y saca tu logo, tus colores, **tu letra** y hasta fotos tuyas. Si tu letra es de pago, usa la gratis más parecida y te lo dice; o te enseña 3 para elegir. Sin marca, sale un diseño neutro y limpio.
 - **Con lo tuyo, como quieras dárselo:** una carpeta, imágenes arrastradas al chat, un documento o texto pegado. Junta tu logo, tus fotos, tu letra y tus notas aunque estén revueltos, escribe las láminas con tus ideas y pone tus fotos donde mejor quedan (también lámina de foto a pantalla completa).

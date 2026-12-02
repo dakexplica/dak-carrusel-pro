@@ -449,7 +449,7 @@ def carpeta_marca(rutas, salida):
         candidatos = [((250, 250, 248), 10), ((17, 17, 17), 10)]
     colores, paleta = elegir_colores(candidatos)
     # logo sobre fondo oscuro (negro con un color vivo): su marca es oscura → fondo oscuro, texto claro,
-    # y de acento el color más vivo del logo (Derek, 26 nov: «los colores no quedaban muy bien»)
+    # y de acento el color más vivo del logo (para que los colores combinen)
     if logo_ruta:
         try:
             pl = paleta_de_imagen(Image.open(logo_ruta), 6)
