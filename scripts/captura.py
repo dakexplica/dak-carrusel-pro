@@ -158,28 +158,44 @@ def _ws_leer(s):
             return mensaje.decode("utf-8", "replace")
 
 
+def chrome_base(nav, perfil):
+    """Chrome invisible con un perfil temporal y vacío. Las banderas del llavero son para que Chrome NUNCA abra el
+    llavero de la compu ni pida contraseñas (en Mac, sin ellas, saldría una ventana pidiendo permiso)."""
+    return [nav, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={perfil}",
+            "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--no-default-browser-check"]
+
+
+def puerto_libre():
+    import socket
+    with socket.socket() as so:
+        so.bind(("127.0.0.1", 0))
+        return int(so.getsockname()[1])
+
+
 def con_chrome_limpio(url, salida, w, h, esc, movil):
     """Chrome invisible manejado desde aquí: espera a que cargue, oculta avisos de cookies y luego captura."""
-    import base64, json, time, urllib.request
+    import base64, http.client, json, time
     for nav in navegadores():
         perfil = tempfile.mkdtemp(prefix="carrusel-captura-")
-        # mismo perfil vacío y las mismas banderas que abajo: nunca abre el llavero de la compu ni pide contraseñas
-        args = [nav, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={perfil}",
-                "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--no-default-browser-check",
-                "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1", "about:blank"]
+        puerto = puerto_libre()   # solo se habla con este Chrome, en esta misma compu (127.0.0.1)
+        args = chrome_base(nav, perfil) + [f"--remote-debugging-port={puerto}",
+                                           "--remote-debugging-address=127.0.0.1", "about:blank"]
         proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            puerto = None
+            lista = None
             for _ in range(100):
-                f = os.path.join(perfil, "DevToolsActivePort")
-                if os.path.exists(f):
-                    lineas = open(f, encoding="utf-8").read().split()
-                    if lineas:
-                        puerto = int(lineas[0]); break
+                try:
+                    con = http.client.HTTPConnection("127.0.0.1", puerto, timeout=5)
+                    con.request("GET", "/json/list")
+                    lista = json.loads(con.getresponse().read())
+                    con.close()
+                    if any(x.get("type") == "page" for x in lista):
+                        break
+                except Exception:
+                    pass
                 time.sleep(0.1)
-            if not puerto:
+            if not lista:
                 continue
-            lista = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{puerto}/json/list", timeout=10).read())
             pagina = next(x for x in lista if x.get("type") == "page")
             s = _ws_abrir(pagina["webSocketDebuggerUrl"])
             n = [0]
@@ -237,10 +253,7 @@ def con_chrome_limpio(url, salida, w, h, esc, movil):
 def con_chrome(url, salida, w, h, esc, movil):
     for nav in navegadores():
         perfil = tempfile.mkdtemp(prefix="carrusel-captura-")
-        # Perfil temporal y vacío, y las 2 banderas de abajo: que Chrome NUNCA abra el llavero de la compu ni pida
-        # contraseñas (en Mac, sin ellas, saldría una ventana pidiendo permiso). No lee ni guarda nada de ahí.
-        args = [nav, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={perfil}",
-                "--use-mock-keychain", "--password-store=basic", "--no-first-run", "--no-default-browser-check",
+        args = chrome_base(nav, perfil) + [
                 f"--window-size={w},{h}", f"--force-device-scale-factor={esc}", f"--screenshot={salida}",
                 "--virtual-time-budget=6000"]
         if movil:
