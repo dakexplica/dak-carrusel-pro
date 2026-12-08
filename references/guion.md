@@ -47,7 +47,7 @@
 | `comparacion` | titulo, col_a, col_b, filas [[a, b]…] | Antes/ahora, sin/con, mito/realidad |
 | `antes_despues` | titulo, antes, despues | Un cambio en dos cajas |
 | `dato` | cifra, texto, fuente, dibujo | Una cifra con fuente |
-| `captura` | titulo, texto, `captura` (link de su página o imagen) | Su página, una app o un chat real, dentro de un iPhone |
+| `captura` | titulo, texto, `captura` (link de su página o imagen) | La página de la persona, una app o un chat real, dentro de un iPhone |
 | `logos` | titulo, texto, logos [{nombre}] (máx. 6) | Las apps o herramientas que nombra |
 | `post` | titulo, nombre, usuario, avatar, post | Una publicación propia o una cita real |
 | `cita` | texto, autor | Una frase con autor real |

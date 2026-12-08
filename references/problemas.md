@@ -50,7 +50,7 @@
 | `marca.py web/capturas/archivos` | Marca desde su página, capturas o sus archivos |
 | `imagenes.py fotos "<qué>" <n> <carpeta>` · `imagenes.py logo "<app>" <carpeta>` | Fotos libres y logos reales, sueltos |
 | `fuentes.py bajar/muestra/ideas` | Letras de Google Fonts |
-| `captura.py <link> <salida.png>` | Su página como se ve en un celular |
+| `captura.py <link> <salida.png>` | La página de la persona como se ve en un celular |
 | `vista.py <carpeta> --guion <guion>` | La vista publicada en Instagram o TikTok |
 | `comparar.py <img…> --salida x.jpg` | Juntar opciones para elegir viéndolas |
 | `paso0.py` · `version.py` · `guia.py` · `gasto.py` | Lo que falta · aviso de versión · la guía · freno de gasto |

@@ -83,7 +83,7 @@ En cada lámina, una de estas (mezcla: no todas iguales):
 
 ## Paso 6 · Entregar
 
-1. **Primero la vista** (su carrusel ya publicado en un iPhone: `vista-instagram.png` y, si aplica, `vista-tiktok.png`), luego `_revision.jpg`.
+1. **Primero la vista** (su carrusel ya publicado en un iPhone, en Instagram y, si aplica, en TikTok: la última imagen `MIRA`), luego la hoja con todas las láminas.
 2. La descripción lista para pegar (está en `descripcion.txt`) y el texto alternativo de la portada en una línea.
 3. Dónde quedaron: `<trabajo>/listo/` (`01.png`, `02.png`…; con varias redes, `instagram/`, `tiktok/` y el `carrusel.pdf` de LinkedIn). En Claude Code ábrela (`open <carpeta>` en Mac, `explorer <carpeta>` en Windows); en la app de Claude, dalas para descargar (y un `.zip` si son muchas).
 4. Una línea de ajustes («¿Cambio el gancho, el estilo o alguna imagen?») y, **una sola vez**, lo que tenga conectado: subirlo a su Canva gratis o copiarlo a su Drive (`references/canva.md`). Para publicar: en el celular, **+ → Publicación → selecciona varias** (Instagram) o **+ → Fotos** (TikTok).
