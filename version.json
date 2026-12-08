@@ -1,6 +1,6 @@
 {
   "skill": "dak-carrusel-pro",
   "repo": "dakexplica/dak-carrusel-pro",
-  "version": "1.1.2",
-  "novedades": "Más transparente y segura: el aviso de versión solo lee un archivo público de GitHub y no manda ningún dato (los escáneres de seguridad ya no lo marcan como crítico). Incluye todo lo de la 1.1."
+  "version": "1.2.0",
+  "novedades": "Más fácil y sin errores: con solo el tema hace todo de una vez (fotos reales, logos de las apps, tu marca y la vista publicada), los colores claros ya se leen bien y las fotos llenan mejor su espacio."
 }

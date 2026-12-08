@@ -1,5 +1,16 @@
 # Qué cambió
 
+## 1.2.0 · más fácil y sin errores
+- **Todo de una vez:** con solo el tema (y tu página, si quieres tu marca) ya no pregunta de más: busca fotos reales, pone los logos de las apps que mencionas, saca tu marca, dibuja las láminas, escribe la descripción con los créditos y te enseña cómo se ve publicado. Antes eran muchos pasos sueltos y era fácil que algo fallara.
+- **Instrucciones más cortas y claras** (de 275 a ~100 renglones): lo largo pasó a `references/`, así Claude sigue el camino correcto sin perderse.
+- **Nunca gasta tus créditos:** Canva es opcional y solo se usa para subir tus láminas gratis; si una herramienta pide pago, créditos o Pro, se detiene y te pregunta. Si Canva falla, te entrega el carrusel igual.
+- **Colores que se leen:** si tu marca usa un color muy claro (un verde limón sobre blanco), lo oscurece solo en textos y números para que se lean, sin cambiar tu marca.
+- **Fotos mejor elegidas y encuadradas:** distingue las fotos chicas de las medianas, ya no confunde café o madera con una persona, la foto de la portada llena su espacio sin cortar cabezas y no repite fotos.
+- **Tu letra:** si es de pago, usa sola la gratis más parecida a su estilo y te lo dice, sin preguntarte.
+- **Más logos reales:** Slack, Google Sheets, Microsoft Teams y Zoom, además de los de antes; y los logos de tu marca con rutas relativas ya no se pierden.
+- **Listas más legibles:** con pocas ideas, letra más grande y líneas suaves entre ellas.
+- Colores en lista suelta (`["#0F172A", "#2563EB"]`) ya funcionan: elige solo fondo, texto y acento.
+
 ## 1.1.2 · más transparente para los escáneres de seguridad
 - **El aviso de versión es obviamente inofensivo:** solo lee el `version.json` público de este repo en GitHub (una lectura, sin mandar ningún dato tuyo) y lo explica al principio de `scripts/version.py`. Antes, un escáner de skills lo marcaba como «crítico» por cómo estaba escrito, aunque nunca mandó nada.
 - Menos falsas alarmas: textos de la skill reescritos para que los escáneres no los confundan con comandos, la captura de tu página explica por qué Chrome no abre tu llavero, y el instalador va con versión fija (`npx skills@1.9.1`).

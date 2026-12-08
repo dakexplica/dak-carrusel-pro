@@ -12,7 +12,7 @@ Le dices a Claude **"hazme un carrusel sobre…"** y te entrega un carrusel **co
 - **Instagram (4:5), TikTok (modo foto) y LinkedIn (PDF)** a la vez, cada uno acomodado a su medida.
 - **Con Canva, si lo tienes (opcional, también el gratis):** te sube las láminas a tu Canva (Subidos) para retocarlas. **Nunca gasta tus créditos de IA:** lo diseña la skill, no la IA de Canva (esa solo si tú la nombras y le dices que sí).
 - **Freno de gasto:** todo es gratis por defecto. Antes de usar cualquier herramienta de un conector, la skill revisa si gasta créditos o dinero; si gasta, no la usa sin tu sí.
-- **Se adapta a lo que tengas:** con tus fotos, con Canva o desde cero (fotos reales o dibujos a la medida). Una sola ronda de preguntas y a trabajar.
+- **Se adapta a lo que tengas:** con tus fotos, con Canva o desde cero (fotos reales o dibujos a la medida). Si solo le das el tema, no te pregunta nada más: busca, diseña y te lo enseña publicado de una vez.
 
 Incluye una **mini guía interactiva** de unos 5 minutos (3 pasos): tu primer carrusel, con tu marca, y listo para subir.
 
