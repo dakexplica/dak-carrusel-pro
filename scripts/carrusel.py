@@ -1011,7 +1011,7 @@ def render(guion, salida):
                 os.remove(os.path.join(carpeta, viejo))
         for i, s in enumerate(slides, 1):
             c = Lienzo(g, i, len(slides)); c.tipo = s.get("tipo", "punto")
-            TIPOS[s.get("tipo", "punto")](c, s)
+            pintar(c, s)
             if fmt == "tiktok":
                 # TikTok es más alto: si la lámina deja mucho vacío abajo, se baja todo para que quede
                 # centrado en la pantalla (sin tocar la zona de los botones ni la de la descripción)
@@ -1023,7 +1023,7 @@ def render(guion, salida):
                     if libre > 120:
                         c = Lienzo(g, i, len(slides)); c.tipo = s.get("tipo", "punto")
                         c.y0 += libre * 0.5
-                        TIPOS[s.get("tipo", "punto")](c, s)
+                        pintar(c, s)
             ruta = os.path.join(carpeta, f"{i:02d}.png")
             c.img.convert("RGB").save(ruta, optimize=True)
             rutas.append(ruta)
@@ -1059,6 +1059,46 @@ def opciones(args):
     return o, resto
 
 
+CON_NUMERO_ARRIBA = ("lista", "pasos", "comparacion", "antes_despues", "logos", "cita", "post")
+CON_NUMERO_EN_TITULO = ("foto", "captura", "dato")
+
+
+def numerar(guion):
+    """Si la portada promete «5 trucos» y una de las 5 es una lista, comparación, foto o iPhone sin número,
+    le pone el que le toca para que la secuencia no se salte (01, 02, 03, 04, 05)."""
+    sl = guion.get("slides", [])
+    hay = [(i, x["num"]) for i, x in enumerate(sl) if isinstance(x.get("num"), int)]
+    for (i, a), (j, b) in zip(hay, hay[1:]):
+        hueco = [k for k in range(i + 1, j)
+                 if sl[k].get("num") is None and sl[k].get("tipo", "punto") not in ("portada", "cierre")]
+        if hueco and len(hueco) == b - a - 1:
+            for n, k in enumerate(hueco, a + 1):
+                sl[k]["num"] = n
+
+
+def _txt_num(num):
+    return f"{num:02d}" if isinstance(num, int) else str(num)
+
+
+def pintar(c, s):
+    """Dibuja una lámina; si no es `punto` y trae número, el número se ve igual que en las demás."""
+    tipo = s.get("tipo", "punto")
+    num = s.get("num")
+    if num is not None and tipo in CON_NUMERO_ARRIBA:
+        y_num = c.y0
+        c.y0 += 190
+        TIPOS[tipo](c, s)
+        f = fuente(c.p["titulo_it"] if c.g.get("plantilla") == "editorial" else c.p["titulo"], 200)
+        c.d.text((c.x0 - 6, y_num - 60), _txt_num(num), font=f, fill=c.acento_num())
+        c.y0 = y_num
+        return
+    if num is not None and tipo in CON_NUMERO_EN_TITULO:
+        campo = "titulo" if s.get("titulo") else "texto"
+        if s.get(campo):
+            s = dict(s, **{campo: _txt_num(num) + " · " + s[campo]})
+    TIPOS[tipo](c, s)
+
+
 def colores_de_lista(lista):
     """Una lista suelta de colores (["#0F172A", "#2563EB"]) → fondo, tinta y acento que se lean bien."""
     import colorsys
@@ -1085,6 +1125,7 @@ def preparar(guion, base):
     def ab(r):
         r = os.path.expanduser(str(r))
         return r if os.path.isabs(r) else os.path.join(base, r)
+    numerar(guion)
     m = guion.setdefault("marca", {})
     if isinstance(m.get("colores"), (list, tuple)):
         m["colores"] = colores_de_lista(m["colores"])
