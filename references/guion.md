@@ -17,13 +17,17 @@
 - **`marca`** (una de estas):
   - `{"web": "<link>", "usuario": "@…"}` → `hacer.py` saca logo, colores y letra de su página.
   - `"guardada"` → la que se guardó la vez pasada (`~/.carrusel-pro/marca.json`).
-  - A mano (de sus archivos, de una captura o inventada): `{"nombre", "usuario", "colores", "logo", "fuentes", "logos"}`. `colores` puede ser `{"fondo", "tinta", "acento"}` o una lista suelta (`["#0F172A", "#2563EB"]`): el motor elige solo fondo, texto y acento que se lean.
+  - A mano (de sus archivos, de una captura o inventada): con los campos nombre, usuario, colores, logo, fuentes y logos, copiados de `marca.json`.
+  - Los colores van como fondo, tinta y acento, o como una lista suelta de códigos (por ejemplo #0F172A y #2563EB): el motor elige solo fondo, texto y acento que se lean.
   - Sin marca: `{"usuario": "@…"}` y nada más (diseño neutro y limpio).
 - **`usuario`**: su @ de Instagram o TikTok; en LinkedIn, nombre y cargo o empresa («Ana López · Fuerza Lab»). Nunca «tu_cuenta».
 - **`plantilla`**: `pro` (limpio y serio: LinkedIn, B2B, marca personal) · `editorial` (comida, moda, belleza) · `minimal` (tecnología, servicios) · `bloque` (ventas, deporte) · `cuaderno` (tips cercanos). Si no la pones y hay `web`, usa la que le va a su página.
 - **`formato`**: `instagram` · `tiktok` · `linkedin` (saca también el PDF) · `ambos` (Instagram + TikTok) · `todos`.
 - **`descripcion`**: gancho en la primera línea (≤ 70 caracteres), 2 o 3 frases de valor, CTA que aplique y de 3 a 6 hashtags. `hacer.py` le agrega solo los créditos de las fotos.
-- Opcional: `"logos_auto": false` (no poner logos de apps solos), `"idioma": "en"`, `"salida": "<nombre de la carpeta dentro del trabajo>"`.
+- Opcionales:
+  - `logos_auto` en false: no pone solos los logos de las apps.
+  - `idioma`: «en» u otro (si no, se detecta).
+  - `salida`: el nombre de la carpeta de resultados, dentro del trabajo (si no, `listo`).
 
 ## Las reglas del texto
 
