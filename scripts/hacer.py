@@ -49,7 +49,8 @@ avisos, mirar, creditos = [], [], []
 
 
 def corre(args, cwd, timeout=240):
-    """Corre otro script de la skill y devuelve sus líneas (nunca se cae: si falla, devuelve lo que hubo)."""
+    """Corre otro script de ESTA skill (misma carpeta, mismo Python; nada de afuera) y devuelve sus líneas.
+    Nunca se cae: si falla, devuelve lo que hubo."""
     try:
         r = subprocess.run([sys.executable, os.path.join(AQUI, args[0])] + args[1:], cwd=cwd, capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=timeout)
@@ -274,7 +275,8 @@ def main():
         print(f"ERROR no existe el guion «{a[0]}»."); sys.exit(2)
     trabajo = os.path.dirname(ruta)
     os.makedirs(os.path.join(trabajo, "img"), exist_ok=True)
-    salida = os.path.join(trabajo, g.get("salida", "listo"))
+    # la carpeta de salida siempre queda DENTRO del trabajo (solo el nombre, nunca una ruta a otro lado)
+    salida = os.path.join(trabajo, re.sub(r"[^A-Za-z0-9_-]", "", str(g.get("salida", "listo"))) or "listo")
     marca(g, trabajo)
     carrusel.preparar(g, trabajo)
     capturas(g, trabajo)
@@ -290,7 +292,8 @@ def main():
         sys.exit(e.code or 2)
     # guion final con todo resuelto (rutas completas): sirve para la vista y para rehacer con carrusel.py
     final = os.path.join(salida, "guion-final.json")
-    json.dump(g, open(final, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with open(final, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(g, ensure_ascii=False, indent=1))
     carpetas = sorted({os.path.dirname(r) for r in rutas})
     desc = (g.get("descripcion") or "").strip()
     if creditos:

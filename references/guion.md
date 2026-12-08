@@ -23,7 +23,7 @@
 - **`plantilla`**: `pro` (limpio y serio: LinkedIn, B2B, marca personal) · `editorial` (comida, moda, belleza) · `minimal` (tecnología, servicios) · `bloque` (ventas, deporte) · `cuaderno` (tips cercanos). Si no la pones y hay `web`, usa la que le va a su página.
 - **`formato`**: `instagram` · `tiktok` · `linkedin` (saca también el PDF) · `ambos` (Instagram + TikTok) · `todos`.
 - **`descripcion`**: gancho en la primera línea (≤ 70 caracteres), 2 o 3 frases de valor, CTA que aplique y de 3 a 6 hashtags. `hacer.py` le agrega solo los créditos de las fotos.
-- Opcional: `"logos_auto": false` (no poner logos de apps solos), `"idioma": "en"`, `"salida": "<carpeta>"`.
+- Opcional: `"logos_auto": false` (no poner logos de apps solos), `"idioma": "en"`, `"salida": "<nombre de la carpeta dentro del trabajo>"`.
 
 ## Las reglas del texto
 
