@@ -42,6 +42,8 @@ def caras(im):
     puntos, w, h = _piel(im)
     if len(puntos) < w * h * 0.004:        # casi sin piel: no hay persona clara
         return []
+    if len(puntos) > w * h * 0.38:         # media foto «color piel»: madera, café, arena… no una persona
+        return []
     # celdas de 10x10 con piel suficiente
     cel = {}
     for x, y in puntos:
@@ -148,8 +150,10 @@ def puntaje(ruta):
     notas, pts = [], 0
     mp = im.width * im.height / 1e6
     pts += min(30, mp * 12)
-    if min(im.size) < 900:
+    if max(im.size) < 800:
         notas.append("chica (se verá borrosa)"); pts -= 30
+    elif min(im.size) < 900 and not (im.height > im.width and im.width >= 900):
+        notas.append("mediana (en caja sí; a toda la lámina no)"); pts -= 8
     p = im.copy(); p.thumbnail((600, 600))
     nit = ImageStat.Stat(p.convert("L").filter(ImageFilter.FIND_EDGES)).var[0]
     pts += min(30, nit / 25)
@@ -162,7 +166,7 @@ def puntaje(ruta):
     if luzm < 45 and not persona:
         notas.append("oscura")
     if persona:
-        pts += 20; notas.append("persona")
+        pts += 12; notas.append("persona")
     if es_captura(im):
         notas.append("captura de pantalla"); pts = min(pts, 60)
     return int(min(100, pts)), notas

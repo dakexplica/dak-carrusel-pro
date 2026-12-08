@@ -94,6 +94,23 @@ def bajar(familia, carpeta):
     return {"titulo": neg, "titulo_it": neg, "texto": reg, "fuerte": neg}
 
 
+def parecida_por_tipo(nombre):
+    """La letra gratis de Google Fonts del mismo tipo que una letra de pago o propia que no conocemos."""
+    n = (nombre or "").lower()
+    if re.search(r"mono|code|courier", n):
+        return "Space Mono"
+    if re.search(r"script|hand|brush|marker", n):
+        return "Caveat"
+    if re.search(r"condensed|compressed|impact|bebas|knockout", n):
+        return "Oswald"
+    if re.search(r"rounded|round|soft", n):
+        return "Nunito"
+    if re.search(r"serif|garamond|caslon|didot|bodoni|times|georgia|tiempos|canela|freight|roman|book", n) \
+            and not re.search(r"sans", n):
+        return "Fraunces"
+    return "Inter"
+
+
 def muestra(familias, titulo, carpeta):
     from PIL import Image, ImageDraw, ImageFont
     filas = []

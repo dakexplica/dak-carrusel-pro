@@ -86,6 +86,20 @@ def mezcla(c1, c2, t):
     return tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3)) + (255,)
 
 
+def legible(color, fondo, minimo=4.0):
+    """El mismo color, oscurecido (o aclarado sobre fondo oscuro) poco a poco hasta que se lea sobre el fondo.
+    Así el verde lima o el amarillo de una marca no quedan ilegibles sobre blanco, y siguen siendo «su» color."""
+    if contraste(color, fondo) >= minimo:
+        return color
+    hacia = (0, 0, 0, 255) if luz(fondo) > 0.25 else (255, 255, 255, 255)
+    c = color
+    for k in range(1, 21):
+        c = mezcla(color, hacia, k * 0.05)
+        if contraste(c, fondo) >= minimo:
+            return c
+    return c
+
+
 def fuente(nombre, tam):
     ruta = nombre if os.path.isabs(nombre) else os.path.join(FUENTES, nombre)
     return ImageFont.truetype(ruta, int(tam))
@@ -182,13 +196,10 @@ class Lienzo:
         self.tinta = hexrgb(colores.get("tinta", self.p["tinta"]))
         self.acento = hexrgb(colores.get("acento", self.p["acento"]))
         self.suave = mezcla(self.tinta, self.fondo, 0.45)
-        # si el acento de la marca se lee poco sobre el fondo (p. ej. verde claro sobre blanco),
-        # las PALABRAS resaltadas usan una versión más oscura; las figuras siguen con el color exacto.
-        self.acento_txt = self.acento
-        for _ in range(8):
-            if contraste(self.acento_txt, self.fondo) >= 3:
-                break
-            self.acento_txt = mezcla(self.acento_txt, self.tinta, 0.18)
+        # si el acento de la marca se lee poco sobre el fondo (p. ej. verde lima sobre blanco), las LETRAS en
+        # acento usan una versión más oscura (o más clara en fondos oscuros) que sí se lee; las figuras siguen
+        # con el color exacto. Se calcula contra el fondo de CADA lámina (las pares llevan un tinte).
+        self._acento_txt = None
         self.n, self.total = n, total
         self.img = Image.new("RGBA", (self.W, self.H), self.fondo)
         self.d = ImageDraw.Draw(self.img)
@@ -197,6 +208,18 @@ class Lienzo:
             self.x0, self.x1, self.y0, self.y1 = 90, self.W - 170, 270, 1440
         else:
             self.x0, self.x1, self.y0, self.y1 = 96, self.W - 96, 120, self.H - 150
+
+    @property
+    def acento_txt(self):
+        return self._acento_txt or legible(self.acento, self.fondo, 4.0)
+
+    @acento_txt.setter
+    def acento_txt(self, v):
+        self._acento_txt = v
+
+    def acento_num(self):
+        """Números grandes y cifras en el color de la marca, pero que se lean (contraste 3:1, texto grande)."""
+        return legible(self.acento, self.fondo, 3.0)
 
     def dibujo(self, figuras, caja):
         """Ilustración hecha por Claude para esta slide (ver iconos.py)."""
@@ -322,7 +345,7 @@ class Lienzo:
             self.d.text((x, yb), usuario, font=f, fill=color)
         if desliza:
             t = {"en": "Swipe", "pt": "Deslize", "fr": "Faites défiler"}.get(idioma(self.g), "Desliza")
-            ca = self.acento if color == self.suave else color
+            ca = self.acento_txt if color == self.suave else color
             xa = self.x1 - 44
             self.d.text((xa - 16 - f.getlength(t), yb), t, font=f, fill=ca)
             ym = yb + 20
@@ -332,7 +355,7 @@ class Lienzo:
             t = f"{self.n}/{self.total}"
             self.d.text((self.x1 - f.getlength(t), yb), t, font=f, fill=color)
 
-    def foto(self, ruta, caja, radio=28):
+    def foto(self, ruta, caja, radio=28, tope_persona=0.38):
         """Pone una imagen en la caja SIN cortar lo importante:
         · captura de pantalla o diseño con texto → completa (en MacBook si es horizontal y ancha, si no en tarjeta)
         · foto que perdería mucho al recortar → completa, con su propio fondo desenfocado a los lados
@@ -354,8 +377,21 @@ class Lienzo:
             self.img.alpha_composite(lap, (x0 + (w - lap.width) // 2, y0 + max(0, (h - lap.height) // 2)))
             return True
         perdida = encuadre.aviso_proporcion(im, w, h)
-        if captura or perdida > 0.38:
+        # con una persona se recorta poco (nunca se arriesga la cara ni el cuerpo); un objeto o un lugar aguanta
+        # más recorte inteligente y así la foto llena su caja en vez de quedar chiquita en medio
+        try:
+            con_persona = bool(encuadre.caras(im.convert("RGB")))
+        except Exception:
+            con_persona = True
+        if captura or perdida > (tope_persona if con_persona else 0.62):
             # completa: la caja se ajusta a la imagen y se centra (sin franjas ni desenfoques a los lados)
+            if not captura:
+                # pero sin quedar como estampita: recorte a medio camino (cuidando la cabeza) para que ocupe más
+                pa, ca = im.width / im.height, w / h
+                meta = pa + (ca - pa) * 0.5
+                if abs(meta - pa) / pa > 0.08:
+                    l, t, r_, b_ = encuadre.recorte(im, int(meta * 1000), 1000)
+                    im = im.crop((l, t, r_, b_))
             esc = min(w / im.width, h / im.height)
             cabe = im.resize((max(1, int(im.width * esc)), max(1, int(im.height * esc))), Image.LANCZOS)
             x0 += (w - cabe.width) // 2; y0 += (h - cabe.height) // 2
@@ -470,9 +506,15 @@ def s_portada_sangre(c, s):
 
 def s_portada(c, s):
     plant = c.g.get("plantilla")
-    if s.get("foto") and os.path.exists(s["foto"]) and (s.get("a_sangre", plant == "pro")) \
-            and not encuadre.es_captura(s["foto"]):
-        return s_portada_sangre(c, s)
+    if s.get("foto") and os.path.exists(s["foto"]) and not encuadre.es_captura(s["foto"]):
+        # a toda la lámina: si lo pide el guion, o en «pro» cuando la foto es lo bastante grande (si no, se vería borrosa)
+        try:
+            fw, fh = Image.open(s["foto"]).size
+        except Exception:
+            fw = fh = 0
+        grande = min(fw, fh) >= 900 or (fh > fw and fw >= 860)
+        if s.get("a_sangre", plant == "pro" and grande):
+            return s_portada_sangre(c, s)
     inv = plant == "bloque"
     c.decorar_fondo()
     tinta = c.tinta
@@ -489,8 +531,8 @@ def s_portada(c, s):
         f = fuente(c.p["fuerte"], 32)
         t = s["etiqueta"].upper()
         w = f.getlength(t)
-        c.d.rounded_rectangle([c.x0, y, c.x0 + w + 44, y + 60], radius=30, outline=c.acento, width=3)
-        c.d.text((c.x0 + 22, y + 10), t, font=f, fill=c.acento)
+        c.d.rounded_rectangle([c.x0, y, c.x0 + w + 44, y + 60], radius=30, outline=c.acento_txt, width=3)
+        c.d.text((c.x0 + 22, y + 10), t, font=f, fill=c.acento_txt)
         y += 110
     if c.g.get("marca", {}).get("logos"):
         y = c.fila_logos(y) + 40
@@ -504,7 +546,7 @@ def s_portada(c, s):
         fin = c.texto(s["subtitulo"], (c.x0, fin + (36 if tiene_foto else 56), c.x1, fin + (160 if tiene_foto else 286)),
                       c.p["texto"], 42, c.suave, enfasis="color", interlineado=1.25, minimo=36)
     if tiene_foto:
-        c.foto(s["foto"], (c.x0, fin + 40, c.x1, c.y1 - 10))
+        c.foto(s["foto"], (c.x0, fin + 40, c.x1, c.y1 - 10), tope_persona=0.56)  # portada: que la foto llene su caja (el recorte cuida la cabeza)
     elif tiene_dibujo:
         c.dibujo(s["dibujo"], (c.x0 - 40, fin + 20, c.x1 + 40, c.y1 - 10))
     c.pie(desliza=True)
@@ -529,7 +571,7 @@ def s_punto(c, s):
             t = f"{s['num']:02d}" if isinstance(s["num"], int) else str(s["num"])
             w = f.getlength(t)
             c.d.rounded_rectangle([c.x0 + 24, y + 24, c.x0 + 24 + w + 44, y + 24 + 84], radius=42, fill=c.acento)
-            centrado(c.d, c.x0 + 24 + (w + 44) / 2, y + 24 + 42, t, f, c.fondo if contraste(c.fondo, c.acento) >= 2 else c.tinta)
+            centrado(c.d, c.x0 + 24 + (w + 44) / 2, y + 24 + 42, t, f, c.fondo if contraste(c.fondo, c.acento) >= 2.5 else c.tinta)
         fin = c.texto(s["titulo"], (c.x0, y + alto_f + 50, c.x1, y + alto_f + 300), c.p["titulo"], 92 * c.p["escala_titulo"],
                       interlineado=1.05)
         if c.g.get("plantilla") != "pro":
@@ -542,7 +584,7 @@ def s_punto(c, s):
     if num is not None:
         f = fuente(c.p["titulo_it"] if c.g.get("plantilla") == "editorial" else c.p["titulo"], 230)
         t = f"{num:02d}" if isinstance(num, int) else str(num)
-        c.d.text((c.x0 - 6, y - 70), t, font=f, fill=c.acento)
+        c.d.text((c.x0 - 6, y - 70), t, font=f, fill=c.acento_num())
         y += 200
     if s.get("dibujo"):
         lado = 300 if c.formato == "instagram" else 330
@@ -576,17 +618,20 @@ def s_lista(c, s):
     items = s.get("items", [])
     y = max(fin + 60, c.y0 + 270) if s.get("dibujo") else fin + 60
     alto = min((c.y1 - y) / max(1, len(items)), 210)
+    tam = 60 if len(items) <= 3 else (54 if len(items) <= 4 else 48)   # pocas ideas → letra más grande
     for i, it in enumerate(items):
-        r = 26
-        cy = medio_x(c.p["texto"], 48, y + 8)
+        r = 34 if tam >= 54 else 26
+        cy = medio_x(c.p["texto"], tam, y + 8)
+        if i:   # línea suave entre ideas: ordena la lámina sin que se vea vacía
+            c.d.line([c.x0, y - 18, c.x1, y - 18], fill=mezcla(c.tinta, c.fondo, 0.85), width=2)
         if s.get("marca") == "check" or c.g.get("plantilla") == "cuaderno":
             c.d.line([c.x0, cy, c.x0 + 16, cy + 18, c.x0 + 44, cy - 20], fill=c.acento, width=8, joint="curve")
         else:
             c.d.ellipse([c.x0, cy - r, c.x0 + 2 * r, cy + r], fill=c.acento)
-            f = fuente(c.p["fuerte"], 30)
+            f = fuente(c.p["fuerte"], int(r * 1.15))
             t = str(i + 1)
-            centrado(c.d, c.x0 + r, cy, t, f, c.fondo)
-        c.texto(it, (c.x0 + 80, y + 8, c.x1, y + alto - 16), c.p["texto"], 48, enfasis="color",
+            centrado(c.d, c.x0 + r, cy, t, f, c.fondo if contraste(c.fondo, c.acento) >= 2.5 else c.tinta)
+        c.texto(it, (c.x0 + 2 * r + 30, y + 8, c.x1, y + alto - 16), c.p["texto"], tam, enfasis="color",
                 interlineado=1.25, minimo=30)
         y += alto
     c.pie()
@@ -598,7 +643,7 @@ def s_dato(c, s):
         c.dibujo(s["dibujo"], (c.x0, c.y0, c.x0 + 280, c.y0 + 280))
     zona = (c.y1 - c.y0)
     fin = c.texto(s["cifra"], (c.x0, c.y0 + zona * 0.12, c.x1, c.y0 + zona * 0.5), c.p["titulo"], 300,
-                  c.acento, interlineado=1.0, enfasis="color", vertical="abajo")
+                  c.acento_num(), interlineado=1.0, enfasis="color", vertical="abajo")
     fin = c.texto(s["texto"], (c.x0, fin + 40, c.x1, fin + 420), c.p["fuerte"], 62, interlineado=1.18)
     if s.get("fuente"):
         c.texto("Fuente: " + s["fuente"], (c.x0, c.y1 - 70, c.x1, c.y1), c.p["texto"], 28, c.suave,
@@ -629,7 +674,7 @@ def s_antes_despues(c, s):
         relleno = mezcla(c.tinta, c.fondo, 0.93) if i == 0 else mezcla(c.acento, c.fondo, 0.86)
         c.d.rounded_rectangle(caja, radius=28, fill=relleno)
         f = fuente(c.p["fuerte"], 32)
-        c.d.text((c.x0 + 36, y + 28), eti.upper(), font=f, fill=c.suave if i == 0 else c.acento)
+        c.d.text((c.x0 + 36, y + 28), eti.upper(), font=f, fill=c.suave if i == 0 else c.acento_txt)
         c.texto(txt, (c.x0 + 36, y + 90, c.x1 - 36, y + mitad - 28), c.p["texto"], 58, enfasis="color",
                 interlineado=1.28)
         y += mitad + 30
@@ -809,7 +854,7 @@ def s_pasos(c, s):
     for i, it in enumerate(items):
         c.d.ellipse([cx - r, y, cx + r, y + 2 * r], fill=c.acento)
         t = str(i + 1)
-        centrado(c.d, cx, y + r, t, fn, c.fondo if contraste(c.fondo, c.acento) >= 2 else c.tinta)
+        centrado(c.d, cx, y + r, t, fn, c.fondo if contraste(c.fondo, c.acento) >= 2.5 else c.tinta)
         cab, _, det = it.partition(":")
         fin_i = c.texto(cab.strip() if det else it, (c.x0 + 2 * r + 34, y + 2, c.x1, y + (alto * 0.5 if det else alto - 10)),
                         c.p["fuerte"], 62, interlineado=1.12, minimo=34)
@@ -905,7 +950,9 @@ def revisar(guion):
         if s.get("foto") and os.path.exists(s["foto"]):
             try:
                 ok, notas = encuadre.puntaje(s["foto"])
-                if "chica (se verá borrosa)" in notas or "algo borrosa" in notas:
+                grande = t == "foto" or (t == "portada" and s.get("a_sangre"))  # en «pro» sin a_sangre, una foto mediana va en caja (se ve bien)
+                if "chica (se verá borrosa)" in notas or "algo borrosa" in notas or (grande and any(
+                        n.startswith("mediana") for n in notas)):
                     avisos.append(f"FOTO lámina {i}: «{os.path.basename(s['foto'])}» se verá {', '.join(notas)}; busca una mejor")
             except Exception:
                 pass
@@ -1012,6 +1059,49 @@ def opciones(args):
     return o, resto
 
 
+def colores_de_lista(lista):
+    """Una lista suelta de colores (["#0F172A", "#2563EB"]) → fondo, tinta y acento que se lean bien."""
+    import colorsys
+    cs = []
+    for h in lista:
+        try:
+            cs.append((h if str(h).startswith("#") else "#" + str(h)).upper())
+            hexrgb(cs[-1])
+        except Exception:
+            cs.pop()
+    if not cs:
+        return {}
+    sat = lambda h: colorsys.rgb_to_hsv(*[v / 255 for v in hexrgb(h)[:3]])[1] * (0.3 + luz(hexrgb(h)))
+    claros = [h for h in cs if luz(hexrgb(h)) > 0.8]
+    oscuros = [h for h in cs if contraste(hexrgb(h), (255, 255, 255)) >= 7]
+    fondo = claros[0] if claros else "#FFFFFF"
+    tinta = min(oscuros, key=lambda h: luz(hexrgb(h))) if oscuros else "#111111"
+    resto = [h for h in cs if h not in (fondo, tinta)] or [tinta]
+    return {"fondo": fondo, "tinta": tinta, "acento": max(resto, key=sat)}
+
+
+def preparar(guion, base):
+    """Rutas relativas (logo, letras, logos, fotos, capturas) → se buscan junto al guion."""
+    def ab(r):
+        r = os.path.expanduser(str(r))
+        return r if os.path.isabs(r) else os.path.join(base, r)
+    m = guion.setdefault("marca", {})
+    if isinstance(m.get("colores"), (list, tuple)):
+        m["colores"] = colores_de_lista(m["colores"])
+    if m.get("logo"):
+        m["logo"] = ab(m["logo"])
+    m["logos"] = [ab(r) for r in m.get("logos", []) if r]
+    m["fuentes"] = {k: ab(v) for k, v in (m.get("fuentes") or {}).items() if v and not k.startswith("_")}
+    for s in guion.get("slides", []):
+        for k in ("foto", "captura", "avatar"):
+            if s.get(k) and not str(s[k]).startswith("http"):
+                s[k] = ab(s[k])
+        for it in s.get("logos", []):
+            if it.get("img"):
+                it["img"] = ab(it["img"])
+    return guion
+
+
 if __name__ == "__main__":
     op, argv = opciones(sys.argv[1:])
     sys.argv = [sys.argv[0]] + argv
@@ -1057,24 +1147,7 @@ if __name__ == "__main__":
                 sl["cta"] = op["cta"]
     if op.get("solo-portada"):
         guion["slides"] = guion["slides"][:1]
-    base = os.path.dirname(os.path.abspath(sys.argv[1]))
-    # rutas relativas (logo, fotos) se buscan junto al guion
-    m = guion.get("marca", {})
-    if m.get("logo") and not os.path.isabs(m["logo"]):
-        m["logo"] = os.path.join(base, m["logo"])
-    m["fuentes"] = {k: v for k, v in m.get("fuentes", {}).items() if not k.startswith("_")}
-    for k, v in m["fuentes"].items():
-        if v and not os.path.isabs(v):
-            m["fuentes"][k] = os.path.join(base, v)
-    for s in guion["slides"]:
-        for k in ("foto", "captura", "avatar"):
-            if s.get(k) and not os.path.isabs(os.path.expanduser(s[k])):
-                s[k] = os.path.join(base, s[k])
-            elif s.get(k):
-                s[k] = os.path.expanduser(s[k])
-        for it in s.get("logos", []):
-            if it.get("img") and not os.path.isabs(os.path.expanduser(it["img"])):
-                it["img"] = os.path.join(base, it["img"])
+    preparar(guion, os.path.dirname(os.path.abspath(sys.argv[1])))
     for r in render(guion, salida):
         print(r)
     try:

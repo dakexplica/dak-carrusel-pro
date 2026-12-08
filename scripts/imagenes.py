@@ -41,6 +41,7 @@ DOMINIOS = {
     "chatgpt": "chatgpt.com", "notion": "notion.so", "spotify": "spotify.com", "shopify": "shopify.com",
     "mercado libre": "mercadolibre.com", "amazon": "amazon.com", "netflix": "netflix.com", "uber": "uber.com",
     "gemini": "gemini.google.com", "excel": "microsoft.com", "telegram": "telegram.org", "pinterest": "pinterest.com",
+    "slack": "slack.com", "zoom": "zoom.us", "google sheets": "sheets.google.com", "teams": "microsoft.com",
 }
 
 
@@ -262,7 +263,8 @@ CONOCIDOS = {
     "google calendar": "Google Calendar icon (2020).svg", "threads": "Threads (app) logo.svg",
     "canva": ("en.wikipedia.org", "Canva Logo.svg"),
     "netflix": "Netflix 2015 logo.svg", "amazon": "Amazon logo.svg", "uber": "Uber logo 2018.svg",
-    "google calendar": "Google Calendar icon (2020).svg", "calendar": "Google Calendar icon (2020).svg",
+    "calendar": "Google Calendar icon (2020).svg", "slack": "Slack icon 2019.svg", "zoom": "Zoom Communications Logo.svg",
+    "google sheets": "Google Sheets logo (2014-2020).svg", "teams": "Microsoft Office Teams (2018–present).svg",
 }
 
 

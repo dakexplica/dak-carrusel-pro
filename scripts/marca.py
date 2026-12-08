@@ -329,6 +329,9 @@ def web(url, carpeta):
                         fuentes_marca, parecida = r, c; break
                 if not fuentes_marca:
                     c = _f.PARECIDAS.get(limpio.lower().split()[0]) if limpio else None
+                    # sin pareja conocida: la gratis del mismo «tipo» (serif, mono, redonda, de impacto o sans
+                    # limpia). Así nunca hay que preguntarle a la persona: se usa y se le dice cuál.
+                    c = c or _f.parecida_por_tipo(fam)
                     if c:
                         fuentes_marca, parecida = _f.bajar(c, os.path.join(carpeta, "fuentes")) or {}, c
         except Exception:
@@ -608,7 +611,7 @@ def main():
     print("LETRA", (f"«{m['letra_web']}» es propia de su marca; uso la gratis más parecida: {m['letra_parecida']} (díselo)"
                     if m.get("letra_parecida") else "lista") + ": " + json.dumps(m["fuentes"], ensure_ascii=False) if m.get("fuentes") else
           (f"«{m['letra_web']}» no se puede bajar (no es de Google Fonts): pide su archivo o elige una parecida"
-           if m.get("letra_web") else "no encontré su letra: usa la del estilo o pregúntale cuál quiere"))
+           if m.get("letra_web") else "no encontré su letra: se usa la del estilo (no hace falta preguntar)"))
     if m.get("textos"):
         print("TEXTOS", len(m["textos"]), "· su contenido para las láminas (léelos):", " | ".join(m["textos"][:10]))
     print("FOTOS", str(len(m["fotos"])) + (f" (sus fotos con número: {os.path.join(carpeta, 'tus-fotos.jpg')})" if "carpeta_marca" in m and m["fotos"] else ""))
